@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificación de Calidad del Software - Sistema de Gestión de Inventario</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================
+       VARIABLES CSS - PALETA PROFESIONAL
+       ======================================== */
+    :root {
+      /* Colores principales */
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --secondary: #7c3aed;
+      --accent: #06b6d4;
+      
+      /* Fondos */
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      
+      /* Textos */
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      
+      /* Estados */
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --info: #3b82f6;
+      
+      /* Efectos */
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6);
+      
+      /* Gradientes */
+      --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      --gradient-accent: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+      --gradient-dark: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+    }
+
+    /* ========================================
+       RESET Y ESTILOS BASE
+       ======================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: 
+        radial-gradient(ellipse at top, rgba(37, 99, 235, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+        var(--gradient-dark);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ========================================
+       NAVEGACIÓN
+       ======================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .navbar.scrolled {
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 800;
+      font-size: 1.125rem;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-brand:hover {
+      transform: translateY(-2px);
+    }
+
+    .nav-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 24px rgba(37, 99, 235, 0.5); }
+      50% { box-shadow: 0 0 32px rgba(37, 99, 235, 0.8); }
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: 0.625rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .nav-menu a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+      transform: translateX(-50%);
+      transition: width 0.3s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--text-primary);
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .nav-menu a:hover::after {
+      width: 80%;
+    }
+
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    .nav-toggle span {
+      width: 28px;
+      height: 3px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    /* ========================================
+       HERO / PORTADA
+       ======================================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1200px;
+      height: 1200px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%);
+      animation: pulse-hero 8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-hero {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      text-align: center;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      background: rgba(37, 99, 235, 0.15);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.8s ease-out 0.2s backwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(180deg, var(--text-primary) 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+      animation: fadeIn 1s ease-out 0.4s backwards;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
+      color: var(--text-secondary);
+      font-weight: 500;
+      max-width: 800px;
+      margin: 0 auto 1rem;
+      line-height: 1.6;
+      animation: fadeIn 1s ease-out 0.6s backwards;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin: 2rem auto;
+      max-width: 900px;
+      animation: fadeIn 1s ease-out 0.8s backwards;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .hero-meta-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-meta-value {
+      font-size: 1rem;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin: 2rem auto;
+      animation: fadeIn 1s ease-out 1s backwards;
+    }
+
+    .chip {
+      padding: 0.625rem 1.25rem;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-2px);
+      background: rgba(37, 99, 235, 0.2);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+    }
+
+    .chip-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin: 2.5rem auto;
+      animation: fadeIn 1s ease-out 1.2s backwards;
+    }
+
+    .btn {
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.025em;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: var(--text-primary);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.6);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 3rem auto 0;
+      animation: fadeIn 1s ease-out 1.4s backwards;
+    }
+
+    .stat-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(30, 41, 59, 0.8);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ========================================
+       SECCIONES GENERALES
+       ======================================== */
+    section {
+      padding: 5rem 2rem;
+      position: relative;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(180deg, var(--text-primary) 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ========================================
+       CARDS
+       ======================================== */
+    .card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-body {
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .card-body p {
+      margin-bottom: 1rem;
+    }
+
+    .card-body ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .card-body li {
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+
+    .card-body li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .card-highlight {
+      background: rgba(37, 99, 235, 0.1);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+      gap: 2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 2rem;
+    }
+
+    /* ========================================
+       BADGES Y ETIQUETAS
+       ======================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-info {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--info);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    /* ========================================
+       TIMELINE / BITÁCORA
+       ======================================== */
+    .timeline {
+      position: relative;
+      padding: 2rem 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--gradient-primary);
+      transform: translateX(-50%);
+      box-shadow: 0 0 16px rgba(37, 99, 235, 0.5);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 3rem;
+      margin-bottom: 4rem;
+      position: relative;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease-out;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-item:nth-child(odd) {
+      flex-direction: row;
+    }
+
+    .timeline-item:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+
+    .timeline-content {
+      flex: 1;
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s ease;
+    }
+
+    .timeline-content:hover {
+      transform: scale(1.02);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      border: 4px solid var(--bg-dark);
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.8);
+      z-index: 1;
+    }
+
+    .timeline-date {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .timeline-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .timeline-desc {
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-tag {
+      display: inline-block;
+      padding: 0.375rem 0.875rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-iso {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+
+    .tag-cmmi {
+      background: rgba(124, 58, 237, 0.15);
+      color: var(--secondary);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    .tag-ieee {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .tag-itil {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* ========================================
+       TABLAS
+       ======================================== */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    thead {
+      background: rgba(37, 99, 235, 0.1);
+      border-bottom: 2px solid var(--primary);
+    }
+
+    th {
+      padding: 1.25rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 1.25rem 1rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: top;
+    }
+
+    tbody tr {
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ========================================
+       CARACTERÍSTICAS DE CALIDAD
+       ======================================== */
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .quality-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quality-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .quality-card.success::before {
+      background: var(--success);
+    }
+
+    .quality-card.warning::before {
+      background: var(--warning);
+    }
+
+    .quality-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+    }
+
+    .quality-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .quality-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .quality-status {
+      font-size: 1.5rem;
+    }
+
+    .quality-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       MÉTRICAS
+       ======================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .metric-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.3);
+    }
+
+    .metric-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-note {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       FOOTER
+       ======================================== */
+    .footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .footer-logo {
+      width: 64px;
+      height: 64px;
+      background: var(--gradient-primary);
+      border-radius: 16px;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 0 32px rgba(37, 99, 235, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .footer-content {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      line-height: 1.8;
+    }
+
+    .footer-content strong {
+      color: var(--text-primary);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* ========================================
+       ANIMACIONES DE SCROLL
+       ======================================== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease-out;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 1024px) {
+      .timeline::before {
+        left: 24px;
+      }
+
+      .timeline-item {
+        flex-direction: column !important;
+        padding-left: 60px;
+      }
+
+      .timeline-marker {
+        left: 24px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-menu {
+        position: fixed;
+        top: 80px;
+        left: 0;
+        right: 0;
+        background: rgba(15, 23, 42, 0.98);
+        backdrop-filter: blur(16px);
+        flex-direction: column;
+        padding: 2rem;
+        gap: 0.5rem;
+        transform: translateY(-100%);
+        opacity: 0;
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .nav-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .nav-toggle {
+        display: flex;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 6rem 1.5rem 3rem;
+      }
+
+      .hero-meta {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      section {
+        padding: 3rem 1.5rem;
+      }
+
+      .section-header {
+        margin-bottom: 2.5rem;
+      }
+
+      .table-container {
+        border: none;
+        background: transparent;
+      }
+
+      table {
+        min-width: unset;
+        border-collapse: separate;
+        border-spacing: 0 1rem;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: block;
+      }
+
+      tr {
+        display: block;
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      td {
+        display: flex;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border: none;
+      }
+
+      td::before {
+        content: attr(data-label);
+        flex: 0 0 40%;
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 0.8125rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .card {
+        padding: 1.5rem;
+      }
+
+      .card-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================
+       NAVEGACIÓN
+       ======================================== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#portada" class="nav-brand">
+        <div class="nav-logo">📊</div>
+        <span>Verificación de Calidad</span>
+      </a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#portada">Portada</a></li>
+        <li><a href="#introduccion">Introducción</a></li>
+        <li><a href="#bitacora">Bitácora</a></li>
+        <li><a href="#verificacion">Verificación</a></li>
+        <li><a href="#buenas-practicas">Buenas Prácticas</a></li>
+        <li><a href="#conclusiones">Conclusiones</a></li>
+      </ul>
+      <div class="nav-toggle" id="navToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================
+       PORTADA / HERO
+       ======================================== -->
+  <section class="hero" id="portada">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Verificación de Calidad del Software
+      </div>
+      
+      <h1 class="hero-title">Sistema de Gestión de Inventario</h1>
+      
+      <p class="hero-subtitle">
+        Documento técnico que consolida la verificación de las condiciones de calidad del producto de software,
+        alineado a los estándares <strong>ISO/IEC 25010, CMMI, IEEE 829 e ITIL</strong>
+      </p>
+
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Proyecto</span>
+          <span class="hero-meta-value">Sistema de Gestión de Inventario</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Programa</span>
+          <span class="hero-meta-value">Análisis y Desarrollo de Software</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Aprendiz</span>
+          <span class="hero-meta-value">Andres Giovanny Vasco</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Institución</span>
+          <span class="hero-meta-value">SENA</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Fecha</span>
+          <span class="hero-meta-value">Noviembre 2025</span>
+        </div>
+      </div>
+
+      <div class="hero-chips">
+        <span class="chip">
+          <span class="chip-icon"></span>
+          ISO 25010 · 87.5%
+        </span>
+        <span class="chip">
+          <span class="chip-icon"></span>
+          CMMI · 100% Trazabilidad
+        </span>
+        <span class="chip">
+          <span class="chip-icon"></span>
+          IEEE 829 · 8/8 Aprobados
+        </span>
+        <span class="chip">
+          <span class="chip-icon"></span>
+          ITIL · 100% Resueltas
+        </span>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#verificacion" class="btn btn-primary">
+          Ver Verificación de Calidad
+        </a>
+        <a href="#bitacora" class="btn btn-secondary">
+          Explorar Bitácora
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-value">87.5%</div>
+          <div class="stat-label">Calidad ISO 25010</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Trazabilidad CMMI</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">8/8</div>
+          <div class="stat-label">Pruebas Aprobadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">85%</div>
+          <div class="stat-label">Cobertura de Código</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">1.2s</div>
+          <div class="stat-label">Tiempo Respuesta</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       INTRODUCCIÓN
+       ======================================== -->
+  <section id="introduccion">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-badge">Introducción</span>
+        <h2 class="section-title">Propósito y Alcance de la Verificación</h2>
+        <p class="section-subtitle">
+          El presente documento consolida las verificaciones de las condiciones de calidad del producto de software,
+          derivadas de los instrumentos de calidad diseñados y aplicados en el proyecto Sistema de Gestión de Inventario
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">🎯</div>
+            <div>
+              <h3 class="card-title">Objetivo de la Verificación</h3>
+              <p class="card-subtitle">Evidenciar el nivel de calidad alcanzado</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>
+              Este documento presenta la <strong>verificación de calidad del software</strong> a partir de la información
+              registrada en los instrumentos de calidad aplicados: lista de verificación ISO 25010, matriz de trazabilidad CMMI,
+              plan de pruebas IEEE 829, métricas de calidad y registro de incidencias ITIL.
+            </p>
+            <p>
+              La información se presenta como un <strong>informe técnico</strong>, integrando la bitácora
+              cronológica de actividades y los artefactos generados durante el proceso de verificación.
+            </p>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">🔍</div>
+            <div>
+              <h3 class="card-title">Alcance de la Evaluación</h3>
+              <p class="card-subtitle">Dimensiones y procesos evaluados</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>El alcance de la verificación cubre:</p>
+            <ul>
+              <li><strong>Producto software:</strong> Sistema web de gestión de inventario con autenticación, CRUD de productos y categorías, control de stock y dashboard</li>
+              <li><strong>Dimensiones ISO 25010:</strong> 8 características de calidad evaluadas sistemáticamente</li>
+              <li><strong>Procesos CMMI:</strong> Gestión de requisitos, medición y análisis, trazabilidad end-to-end</li>
+              <li><strong>Pruebas IEEE 829:</strong> 8 casos de prueba funcionales, de seguridad y rendimiento</li>
+              <li><strong>Gestión ITIL:</strong> Registro y resolución de 3 incidencias con ciclo de vida completo</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="margin-top: 2rem;">
+        <div class="card-header">
+          <div class="card-icon">📋</div>
+          <div>
+            <h3 class="card-title">Contexto del Proyecto</h3>
+            <p class="card-subtitle">Sistema de Gestión de Inventario</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <p>
+            El <strong>Sistema de Gestión de Inventario</strong> es una aplicación web desarrollada con arquitectura MVC
+            que permite gestionar productos, categorías, usuarios y generar reportes. Durante su desarrollo, se implementó
+            un proceso sistemático de verificación de calidad que registró cronológicamente todas las actividades,
+            desde la evaluación inicial hasta la resolución de incidencias.
+          </p>
+          <div class="card-highlight">
+            <strong>Repositorio:</strong> <a href="https://github.com/giovasdev/inventario_app" target="_blank" style="color: var(--accent);">github.com/giovasdev/inventario_app</a> · 
+            <strong>Versión:</strong> 1.0.0
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       BITÁCORA DE PROCESOS
+       ======================================== -->
+  <section id="bitacora" style="background: rgba(0, 0, 0, 0.2);">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-badge">Bitácora de Procesos</span>
+        <h2 class="section-title">Registro Cronológico de Actividades</h2>
+        <p class="section-subtitle">
+          La siguiente bitácora documenta las actividades de verificación de calidad realizadas,
+          los instrumentos utilizados y los resultados obtenidos en cada fase del proceso
+        </p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 01/11/2025</div>
+            <h3 class="timeline-title">Evaluación de Calidad del Producto (ISO 25010)</h3>
+            <p class="timeline-desc">
+              Se evaluaron 8 características de calidad según el modelo ISO/IEC 25010: funcionalidad, usabilidad,
+              rendimiento, seguridad, compatibilidad, mantenibilidad, portabilidad y fiabilidad. Se utilizó una
+              lista de verificación con criterios específicos para cada característica.
+            </p>
+            <p class="timeline-desc">
+              <strong>Resultado:</strong> 87.5% de cumplimiento (7/8 características), nivel ALTO. La única característica
+              pendiente es portabilidad, asociada a la no implementación de contenedores Docker.
+            </p>
+            <span class="timeline-tag tag-iso">ISO 25010</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 02/11/2025</div>
+            <h3 class="timeline-title">Plan de Acción y Recomendaciones</h3>
+            <p class="timeline-desc">
+              Se actualizaron los hallazgos de la evaluación ISO 25010 y se definió un plan de acción con las siguientes
+              recomendaciones: implementar Docker para mejorar portabilidad, mantener cobertura de pruebas ≥80%,
+              y programar auditorías periódicas de seguridad.
+            </p>
+            <p class="timeline-desc">
+              Las decisiones fueron documentadas en el repositorio del proyecto para gestión de configuración y
+              seguimiento de mejoras continuas.
+            </p>
+            <span class="timeline-tag tag-iso">ISO 25010</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 03/11/2025</div>
+            <h3 class="timeline-title">Construcción de Matriz de Trazabilidad (CMMI)</h3>
+            <p class="timeline-desc">
+              Se construyó la matriz de trazabilidad vinculando 6 requisitos funcionales (REQ-001 a REQ-006) con
+              elementos de diseño, implementación y casos de prueba. Se asociaron 18 casos de prueba en total,
+              cubriendo todos los requisitos definidos.
+            </p>
+            <p class="timeline-desc">
+              <strong>Resultado:</strong> 100% de trazabilidad end-to-end, facilitando el análisis de impacto de cambios
+              y asegurando que ningún requisito quedara sin validar.
+            </p>
+            <span class="timeline-tag tag-cmmi">CMMI</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 04/11/2025</div>
+            <h3 class="timeline-title">Ejecución del Plan de Pruebas (IEEE 829)</h3>
+            <p class="timeline-desc">
+              Se ejecutó el plan de pruebas formal según IEEE 829, con 8 casos de prueba diseñados para cubrir
+              operaciones CRUD, autenticación, alertas de stock y rendimiento. Cada caso incluye ID, descripción,
+              tipo, prioridad, resultado esperado y estado.
+            </p>
+            <p class="timeline-desc">
+              <strong>Resultado:</strong> 8/8 casos aprobados (100%), cobertura de código del 85%, sin fallos bloqueantes
+              al cierre. Tiempo de respuesta promedio de 1.2 segundos en operaciones críticas.
+            </p>
+            <span class="timeline-tag tag-ieee">IEEE 829</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 05/11/2025</div>
+            <h3 class="timeline-title">Medición de Métricas de Calidad (CMMI)</h3>
+            <p class="timeline-desc">
+              Se calcularon los KPIs de calidad del software: complejidad ciclomática promedio 7.2 (<10 ✓),
+              cobertura de código 85% (>80% ✓), tiempo de respuesta 1.2s (<3s ✓), densidad de defectos 1.54/KLOC
+              (<2.0 ✓). Todas las métricas se encuentran dentro de los objetivos establecidos.
+            </p>
+            <p class="timeline-desc">
+              El monitoreo continuo de estas métricas permitió detectar desviaciones tempranamente y mantener
+              los objetivos de calidad durante todo el ciclo de desarrollo.
+            </p>
+            <span class="timeline-tag tag-cmmi">CMMI</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-date">📅 05/11/2025</div>
+            <h3 class="timeline-title">Gestión de Incidencias (ITIL)</h3>
+            <p class="timeline-desc">
+              Se registraron y resolvieron 3 incidencias según el proceso ITIL: INC-001 (crítica, eliminación de producto
+              con stock >0), INC-002 (alta, validación de email), INC-003 (media, visualización de gráficos en Safari).
+              Cada incidencia incluye descripción, severidad, módulo afectado, responsable y solución implementada.
+            </p>
+            <p class="timeline-desc">
+              <strong>Resultado:</strong> 3/3 incidencias resueltas (100%), tiempo promedio de resolución 48 horas.
+              La incidencia crítica INC-001 se resolvió en 24 horas, implementando validación para impedir eliminar
+              productos con stock mayor que cero.
+            </p>
+            <span class="timeline-tag tag-itil">ITIL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       VERIFICACIÓN DE CALIDAD
+       ======================================== -->
+  <section id="verificacion">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-badge">Verificación de Calidad</span>
+        <h2 class="section-title">Características y Métricas Evaluadas</h2>
+        <p class="section-subtitle">
+          Evaluación sistemática de las características de calidad según ISO/IEC 25010,
+          propiedades de calidad aplicadas y métricas utilizadas para determinar el nivel alcanzado
+        </p>
+      </div>
+
+      <!-- Características ISO 25010 -->
+      <div class="fade-in" style="margin-bottom: 4rem;">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Características de Calidad ISO/IEC 25010
+        </h3>
+        
+        <div class="quality-grid">
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Funcionalidad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              El sistema cumple con todos los requisitos funcionales definidos: CRUD de productos y categorías,
+              autenticación de usuarios, control de stock y generación de reportes.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Usabilidad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Interfaz intuitiva y responsive, navegación clara, mensajes de error descriptivos y
+              experiencia de usuario fluida en diferentes dispositivos.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Rendimiento</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Tiempo de respuesta promedio de 1.2s, carga de página de 2.8s, uso de CPU 35% y memoria 245MB.
+              Todos los indicadores dentro de los objetivos establecidos.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Seguridad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Autenticación robusta, validación de datos, protección contra inyección SQL,
+              gestión segura de sesiones y control de acceso basado en roles.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Compatibilidad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Funciona correctamente en Chrome, Firefox, Safari y Edge. Interfaz responsive
+              compatible con móviles y tablets.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Mantenibilidad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Código modular con arquitectura MVC, complejidad ciclomática 7.2, documentación técnica,
+              convenciones de código y control de versiones con Git.
+            </p>
+          </div>
+
+          <div class="quality-card warning">
+            <div class="quality-header">
+              <h4 class="quality-title">Portabilidad</h4>
+              <span class="quality-status">⚠️</span>
+            </div>
+            <p class="quality-desc">
+              Pendiente: implementación de contenedores Docker y scripts de despliegue automatizados
+              para facilitar la instalación y migración entre entornos.
+            </p>
+          </div>
+
+          <div class="quality-card success">
+            <div class="quality-header">
+              <h4 class="quality-title">Fiabilidad</h4>
+              <span class="quality-status">✅</span>
+            </div>
+            <p class="quality-desc">
+              Disponibilidad del 99.2%, manejo de errores robusto, recuperación ante fallos
+              y densidad de defectos de 1.54/KLOC dentro del rango aceptable.
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+          <div class="card-highlight">
+            <strong>Resultado Global:</strong> 87.5% de cumplimiento (7/8 características) · Nivel de Calidad: ALTO
+          </div>
+        </div>
+      </div>
+
+      <!-- Propiedades de Calidad -->
+      <div class="fade-in" style="margin-bottom: 4rem;">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Propiedades de Calidad Aplicadas
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">🎯</div>
+              <div>
+                <h4 class="card-title">Corrección</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                El software cumple con las especificaciones funcionales definidas. Los 8 casos de prueba
+                ejecutados validan que el sistema realiza correctamente las operaciones esperadas.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">⚡</div>
+              <div>
+                <h4 class="card-title">Eficiencia</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Uso óptimo de recursos: CPU 35%, memoria 245MB, tiempo de respuesta 1.2s.
+                El sistema opera dentro de los límites establecidos sin degradación de rendimiento.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">🔒</div>
+              <div>
+                <h4 class="card-title">Integridad</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Protección de datos mediante validaciones, control de acceso y prevención de operaciones
+                inconsistentes (ej: eliminar productos con stock >0).
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">🛡️</div>
+              <div>
+                <h4 class="card-title">Robustez</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Manejo adecuado de errores, validación de entradas, recuperación ante fallos
+                y disponibilidad del 99.2% en el entorno de desarrollo.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">👥</div>
+              <div>
+                <h4 class="card-title">Usabilidad</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Interfaz intuitiva, navegación clara, mensajes descriptivos y experiencia de usuario
+                fluida en diferentes dispositivos y navegadores.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">🔧</div>
+              <div>
+                <h4 class="card-title">Mantenibilidad</h4>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Código modular, arquitectura MVC, complejidad baja (7.2), documentación técnica
+                y control de versiones facilitan el mantenimiento.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas de Calidad -->
+      <div class="fade-in">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Métricas Utilizadas para Determinar el Nivel de Calidad
+        </h3>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Calidad ISO 25010</div>
+            <div class="metric-value">87.5%</div>
+            <div class="metric-note">7 de 8 características cumplen · Nivel ALTO</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Trazabilidad CMMI</div>
+            <div class="metric-value">100%</div>
+            <div class="metric-note">6 requisitos con 18 casos de prueba vinculados</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Casos Aprobados</div>
+            <div class="metric-value">8/8</div>
+            <div class="metric-note">100% de casos de prueba aprobados</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Cobertura de Código</div>
+            <div class="metric-value">85%</div>
+            <div class="metric-note">Supera el objetivo mínimo del 80%</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Complejidad Ciclomática</div>
+            <div class="metric-value">7.2</div>
+            <div class="metric-note">Por debajo del límite de 10</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Tiempo de Respuesta</div>
+            <div class="metric-value">1.2s</div>
+            <div class="metric-note">Muy por debajo del límite de 3s</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Densidad de Defectos</div>
+            <div class="metric-value">1.54</div>
+            <div class="metric-note">Defectos por KLOC · Dentro del objetivo</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Incidencias Resueltas</div>
+            <div class="metric-value">3/3</div>
+            <div class="metric-note">100% de efectividad · Promedio 48h</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Disponibilidad</div>
+            <div class="metric-value">99.2%</div>
+            <div class="metric-note">Medida en entorno de desarrollo</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Uso de CPU</div>
+            <div class="metric-value">35%</div>
+            <div class="metric-note">Por debajo del límite del 70%</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Uso de Memoria</div>
+            <div class="metric-value">245MB</div>
+            <div class="metric-note">Por debajo del límite de 500MB</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label">Carga de Página</div>
+            <div class="metric-value">2.8s</div>
+            <div class="metric-note">Por debajo del límite de 5s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Resultados Consolidados -->
+      <div class="fade-in" style="margin-top: 4rem;">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Resultados Consolidados de la Verificación
+        </h3>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimensión Evaluada</th>
+                <th>Indicador Clave</th>
+                <th>Valor Obtenido</th>
+                <th>Umbral/Referencia</th>
+                <th>Estado</th>
+                <th>Comentario Técnico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Dimensión">Calidad del Producto (ISO 25010)</td>
+                <td data-label="Indicador">% de características que cumplen</td>
+                <td data-label="Valor"><strong>87.5%</strong> (7/8)</td>
+                <td data-label="Umbral">≥ 80%</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">Todas las características excepto portabilidad cumplen. Requiere Docker.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Pruebas Funcionales (IEEE 829)</td>
+                <td data-label="Indicador">Casos de prueba aprobados</td>
+                <td data-label="Valor">8/8 casos</td>
+                <td data-label="Umbral">100% críticos</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">CP-001 a CP-008 cubren CRUD, validaciones, login, stock y rendimiento.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Cobertura de Pruebas</td>
+                <td data-label="Indicador">Cobertura de código</td>
+                <td data-label="Valor"><strong>85%</strong></td>
+                <td data-label="Umbral">> 80%</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">Medida sobre módulos clave: productos, categorías, autenticación, stock.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Trazabilidad (CMMI)</td>
+                <td data-label="Indicador">Requisitos con pruebas asociadas</td>
+                <td data-label="Valor">6/6 requisitos</td>
+                <td data-label="Umbral">100%</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">18 casos de prueba vinculados. Facilita análisis de impacto.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Rendimiento</td>
+                <td data-label="Indicador">Tiempo de respuesta promedio</td>
+                <td data-label="Valor"><strong>1.2s</strong></td>
+                <td data-label="Umbral">< 3s</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">Respuesta fluida en operaciones críticas de inventario.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Defectos y Estabilidad</td>
+                <td data-label="Indicador">Densidad de defectos</td>
+                <td data-label="Valor"><strong>1.54/KLOC</strong></td>
+                <td data-label="Umbral">≤ 2.0/KLOC</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">5 defectos en ~3,245 LOC. Dentro de parámetros aceptables.</td>
+              </tr>
+              <tr>
+                <td data-label="Dimensión">Gestión de Incidencias (ITIL)</td>
+                <td data-label="Indicador">Incidencias resueltas</td>
+                <td data-label="Valor">3/3 (100%)</td>
+                <td data-label="Umbral">≥ 80%</td>
+                <td data-label="Estado"><span class="badge badge-success">Cumple</span></td>
+                <td data-label="Comentario">INC-001 crítica resuelta en 24h. Tiempo promedio 48h.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       BUENAS PRÁCTICAS
+       ======================================== -->
+  <section id="buenas-practicas" style="background: rgba(0, 0, 0, 0.2);">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-badge">Buenas Prácticas</span>
+        <h2 class="section-title">Marcos de Trabajo Aplicados</h2>
+        <p class="section-subtitle">
+          Buenas prácticas de calidad seleccionadas de los marcos de trabajo ISO/IEC 25010, CMMI, IEEE 829 e ITIL,
+          y descripción detallada del proceso de evaluación realizado
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">📊</div>
+            <div>
+              <h3 class="card-title">ISO/IEC 25010</h3>
+              <p class="card-subtitle">Modelo de Calidad del Producto</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p><strong>Buenas prácticas aplicadas:</strong></p>
+            <ul>
+              <li>Evaluación sistemática de 8 características de calidad con checklist formal</li>
+              <li>Definición explícita de criterios verificables por característica</li>
+              <li>Registro de cumplimiento con evidencia en código, UI y comportamiento</li>
+              <li>Cálculo de porcentaje global de calidad (87.5%)</li>
+            </ul>
+            <div class="card-highlight">
+              <strong>Impacto:</strong> Identificación temprana del riesgo de portabilidad y validación de nivel ALTO en 7 características
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">🎯</div>
+            <div>
+              <h3 class="card-title">CMMI</h3>
+              <p class="card-subtitle">Gestión de Requisitos y Medición</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p><strong>Buenas prácticas aplicadas:</strong></p>
+            <ul>
+              <li>Construcción de matriz de trazabilidad end-to-end (requisitos → diseño → código → pruebas)</li>
+              <li>Definición y seguimiento de métricas clave: LOC, complejidad, cobertura, duplicación</li>
+              <li>Uso de KPIs de rendimiento y defectos para evaluar el estado del producto</li>
+              <li>Gestión de configuración con control de versiones</li>
+            </ul>
+            <div class="card-highlight">
+              <strong>Impacto:</strong> 100% de trazabilidad con 18 casos de prueba asociados, reduciendo riesgo de omisiones
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">✅</div>
+            <div>
+              <h3 class="card-title">IEEE 829</h3>
+              <p class="card-subtitle">Plan y Casos de Prueba</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p><strong>Buenas prácticas aplicadas:</strong></p>
+            <ul>
+              <li>Documentación formal del plan de pruebas con objetivo, alcance y criterios de aceptación</li>
+              <li>Diseño de casos de prueba con ID, descripción, tipo, prioridad y resultado esperado</li>
+              <li>Registro de resultados de ejecución con defectos encontrados</li>
+              <li>Cálculo de cobertura de código y tiempo de ejecución</li>
+            </ul>
+            <div class="card-highlight">
+              <strong>Impacto:</strong> 8/8 casos aprobados y 85% de cobertura, evidenciando cumplimiento de requisitos
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">🔧</div>
+            <div>
+              <h3 class="card-title">ITIL</h3>
+              <p class="card-subtitle">Gestión de Incidencias</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p><strong>Buenas prácticas aplicadas:</strong></p>
+            <ul>
+              <li>Registro estructurado de incidencias con ID, fecha, descripción, severidad y responsable</li>
+              <li>Priorización de incidencias críticas (INC-001: eliminación con stock >0)</li>
+              <li>Documentación de pasos para reproducir, impacto y solución implementada</li>
+              <li>Medición de tiempos de resolución y tasa de efectividad</li>
+            </ul>
+            <div class="card-highlight">
+              <strong>Impacto:</strong> 100% de incidencias resueltas con tiempo promedio de 48h, mejorando integridad de datos
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proceso de Evaluación -->
+      <div class="fade-in" style="margin-top: 4rem;">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Descripción del Proceso de Evaluación
+        </h3>
+
+        <div class="card">
+          <div class="card-body">
+            <h4 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">
+              Actividades y Tareas Realizadas
+            </h4>
+            
+            <p style="margin-bottom: 1.5rem;">
+              El proceso de evaluación se ejecutó de forma sistemática siguiendo las mejores prácticas de los marcos
+              de trabajo seleccionados. A continuación se detallan las actividades y tareas realizadas:
+            </p>
+
+            <div style="display: grid; gap: 1.5rem;">
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  1. Planeación de la Evaluación
+                </h5>
+                <ul>
+                  <li>Definición de objetivos de calidad y métricas a evaluar</li>
+                  <li>Selección de marcos de trabajo aplicables (ISO 25010, CMMI, IEEE 829, ITIL)</li>
+                  <li>Establecimiento de criterios de aceptación y umbrales para cada métrica</li>
+                  <li>Diseño de instrumentos de evaluación (listas de verificación, matrices, plantillas)</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  2. Evaluación de Características de Calidad (ISO 25010)
+                </h5>
+                <ul>
+                  <li>Revisión sistemática de 8 características con checklist específico</li>
+                  <li>Recopilación de evidencias en código, interfaz de usuario y comportamiento del sistema</li>
+                  <li>Registro de cumplimiento por característica con justificación técnica</li>
+                  <li>Cálculo del porcentaje global de calidad y nivel alcanzado</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  3. Construcción de Trazabilidad (CMMI)
+                </h5>
+                <ul>
+                  <li>Identificación de requisitos funcionales del sistema (REQ-001 a REQ-006)</li>
+                  <li>Vinculación de cada requisito con elementos de diseño e implementación</li>
+                  <li>Asociación de casos de prueba a cada requisito (18 casos en total)</li>
+                  <li>Verificación de cobertura completa (100% de requisitos con pruebas)</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  4. Ejecución de Pruebas (IEEE 829)
+                </h5>
+                <ul>
+                  <li>Diseño de 8 casos de prueba cubriendo CRUD, autenticación, alertas y rendimiento</li>
+                  <li>Ejecución de casos en entorno controlado con registro de resultados</li>
+                  <li>Documentación de defectos encontrados y su relación con incidencias</li>
+                  <li>Cálculo de cobertura de código (85%) y tiempo de ejecución (1.2s promedio)</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  5. Medición de Métricas (CMMI)
+                </h5>
+                <ul>
+                  <li>Cálculo de complejidad ciclomática promedio (7.2)</li>
+                  <li>Medición de cobertura de código sobre módulos clave (85%)</li>
+                  <li>Análisis de densidad de defectos (1.54/KLOC sobre ~3,245 LOC)</li>
+                  <li>Evaluación de rendimiento: tiempo de respuesta, uso de CPU y memoria</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  6. Gestión de Incidencias (ITIL)
+                </h5>
+                <ul>
+                  <li>Registro de 3 incidencias con severidad crítica, alta y media</li>
+                  <li>Priorización y asignación de responsables para cada incidencia</li>
+                  <li>Implementación de soluciones y verificación de efectividad</li>
+                  <li>Medición de tiempos de resolución (24h crítica, 48h promedio)</li>
+                </ul>
+              </div>
+
+              <div>
+                <h5 style="font-size: 1.125rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem;">
+                  7. Documentación y Reporte
+                </h5>
+                <ul>
+                  <li>Consolidación de resultados en bitácora cronológica</li>
+                  <li>Elaboración de informe técnico con evidencias y métricas</li>
+                  <li>Definición de plan de acción con recomendaciones de mejora</li>
+                  <li>Actualización de documentación en repositorio del proyecto</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card-highlight" style="margin-top: 2rem;">
+              <strong>Resultado del Proceso:</strong> Verificación completa de las condiciones de calidad con evidencia
+              objetiva, trazabilidad 100%, y plan de mejora continua documentado
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       CONCLUSIONES
+       ======================================== -->
+  <section id="conclusiones">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-badge">Conclusiones</span>
+        <h2 class="section-title">Resultados y Recomendaciones</h2>
+        <p class="section-subtitle">
+          Juicio técnico sobre la verificación de calidad del software y recomendaciones para la mejora continua
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">✅</div>
+            <div>
+              <h3 class="card-title">Conclusiones Técnicas</h3>
+              <p class="card-subtitle">Juicio de valor sobre la calidad verificada</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>
+              A partir de los resultados obtenidos, se concluye que el <strong>Sistema de Gestión de Inventario</strong>
+              presenta un <strong>comportamiento estable, fiable y alineado</strong> con los requisitos funcionales
+              y no funcionales definidos:
+            </p>
+            <ul>
+              <li>
+                La evaluación ISO 25010 arroja una calidad global del <strong>87.5%</strong>, con un nivel ALTO
+                en 7 de las 8 características evaluadas
+              </li>
+              <li>
+                La combinación de matriz de trazabilidad (CMMI) y plan de pruebas (IEEE 829) garantiza que
+                <strong>todos los requisitos cuentan con diseño, implementación y verificación explícita</strong>
+              </li>
+              <li>
+                La densidad de defectos de <strong>1.54/KLOC</strong> y la resolución del 100% de incidencias
+                evidencian un proceso de corrección efectivo
+              </li>
+              <li>
+                El sistema está <strong>apto para despliegue</strong> en ambientes controlados con un nivel
+                de calidad verificado y documentado
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-icon">🚀</div>
+            <div>
+              <h3 class="card-title">Recomendaciones</h3>
+              <p class="card-subtitle">Trabajo futuro y mejora continua</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>
+              En coherencia con los marcos de trabajo aplicados, se plantean las siguientes recomendaciones
+              para la mejora continua del sistema:
+            </p>
+            <ul>
+              <li>
+                <strong>Portabilidad (ISO 25010):</strong> Implementar Docker y scripts de despliegue
+                automatizados para mejorar la instalación y migración entre entornos
+              </li>
+              <li>
+                <strong>Calidad de pruebas (CMMI · IEEE 829):</strong> Mantener cobertura ≥80% y avanzar hacia
+                automatización de pruebas de regresión e integración continua
+              </li>
+              <li>
+                <strong>Monitoreo en producción (ITIL):</strong> Implementar métricas de rendimiento y registro
+                de incidencias en tiempo real
+              </li>
+              <li>
+                <strong>Documentación:</strong> Seguir actualizando la bitácora y los instrumentos de calidad
+                como fuente de verdad del estado del software
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="margin-top: 2rem;">
+        <div class="card-body">
+          <h4 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem; text-align: center;">
+            Reflexión Final
+          </h4>
+          <p style="text-align: center; font-size: 1.125rem; line-height: 1.8; color: var(--text-secondary);">
+            La aplicación sistemática de buenas prácticas de calidad, alineadas a marcos de trabajo reconocidos
+            internacionalmente, no solo aseguró la calidad del producto final, sino que también generó un conjunto
+            valioso de evidencias y lecciones aprendidas que pueden replicarse en futuros proyectos.
+          </p>
+          <div class="card-highlight" style="margin-top: 1.5rem; text-align: center; font-size: 1.125rem;">
+            <strong>El éxito del proyecto radica en la combinación de planeación rigurosa, ejecución disciplinada,
+            medición continua y documentación exhaustiva.</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen Ejecutivo Final -->
+      <div class="fade-in" style="margin-top: 4rem;">
+        <h3 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; text-align: center;">
+          Resumen Ejecutivo de Resultados
+        </h3>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-value">87.5%</div>
+            <div class="stat-label">Calidad ISO 25010</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Trazabilidad CMMI</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">8/8</div>
+            <div class="stat-label">Pruebas IEEE 829</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">85%</div>
+            <div class="stat-label">Cobertura de Código</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">7.2</div>
+            <div class="stat-label">Complejidad (<10)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">1.2s</div>
+            <div class="stat-label">Tiempo Respuesta</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">1.54</div>
+            <div class="stat-label">Defectos/KLOC</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">3/3</div>
+            <div class="stat-label">Incidencias ITIL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================
+       FOOTER
+       ======================================== -->
+  <footer class="footer">
+    <div class="footer-logo">📊</div>
+    <div class="footer-content">
+      <p><strong>Andres Giovanny Vasco</strong></p>
+      <p>Análisis y Desarrollo de Software</p>
+      <p>SENA - Servicio Nacional de Aprendizaje</p>
+      <p style="margin-top: 1rem; color: var(--text-muted);">Noviembre 2025</p>
+      <p style="margin-top: 0.5rem; font-size: 0.875rem;">
+        Verificación de Calidad del Software · Sistema de Gestión de Inventario
+      </p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/giovasdev/inventario_app" target="_blank">Repositorio GitHub</a>
+      <a href="#portada">Volver al inicio</a>
+    </div>
+  </footer>
+
+  <!-- ========================================
+       JAVASCRIPT
+       ======================================== -->
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile menu toggle
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+    });
+
+    // Close menu when clicking on a link
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active');
+      });
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const offsetTop = target.offsetTop - 80;
+          window.scrollTo({
+            top: offsetTop,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Scroll animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Timeline animations
+    const timelineObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 100);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.timeline-item').forEach(item => {
+      timelineObserver.observe(item);
+    });
+
+    // Stats counter animation
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const value = entry.target.querySelector('.stat-value');
+          if (value) {
+            const text = value.textContent;
+            
+            // Only animate if it's a number
+            const numMatch = text.match(/[\d.]+/);
+            if (numMatch) {
+              const target = parseFloat(numMatch[0]);
+              const duration = 2000;
+              const step = target / (duration / 16);
+              let current = 0;
+              
+              const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                  value.textContent = text;
+                  clearInterval(timer);
+                } else {
+                  const currentText = text.replace(/[\d.]+/, Math.floor(current * 10) / 10);
+                  value.textContent = currentText;
+                }
+              }, 16);
+            }
+          }
+          
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-card').forEach(card => {
+      statsObserver.observe(card);
+    });
+  </script>
+
+</body>
+</html>
